@@ -1,0 +1,15 @@
+
+frontend/ 
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.env
+*.log
+demo.txt
+pedidos.txt
+requerimientos.txt
+# Sistema operativo
+.DS_Store
+Thumbs.db
