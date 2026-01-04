@@ -10,6 +10,7 @@ __pycache__/
 demo.txt
 pedidos.txt
 requerimientos.txt
+arquitectura.txt
 # Sistema operativo
 .DS_Store
 Thumbs.db
