@@ -1,13 +1,8 @@
-# from fastapi import FastAPI
 
-# app = FastAPI()
-
-# @app.get("/health")
-# def health():
-#     return {"status": "ok"}
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from src.routes.auth_routes import router as auth_router
 # from langchain_ollama import OllamaLLM
 import json
 import re
@@ -16,13 +11,18 @@ from dotenv import load_dotenv
 load_dotenv()
 import google.generativeai as genai
 import os
+from pydantic import BaseModel
+
+class Item(BaseModel):
+    name: str
+    email:str
 
 genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
 model = genai.GenerativeModel("models/gemini-2.5-flash")
 
-for m in genai.list_models():
-    if "generateContent" in m.supported_generation_methods:
-        print(m.name)
+# for m in genai.list_models():
+#     if "generateContent" in m.supported_generation_methods:
+#         print(m.name)
 
 app = FastAPI(title="Purchase Validator API")
 
@@ -34,6 +34,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(auth_router, prefix="/auth", tags=["auth"])
 
 # Modelo de datos de entrada
 class PurchaseRequest(BaseModel):
@@ -50,7 +52,7 @@ class ValidationResult(BaseModel):
     risk_level: str
     processing_time: str
 
-# Inicializar Ollama (ajusta el modelo según el que tengas)
+# Inicializar Ollama ( no usarlo local, ahora usamos Gemini con su key)
 # llm = OllamaLLM(model="llama3.2", temperature=0.3)
 
 # Template del prompt para el agente
@@ -87,11 +89,11 @@ def root():
         }
     }
 
-@app.get("/health")
+@app.get("/status")
 def health_check():
     try:
         model.generate_content("ping")
-        return {"status": "healthy", "gemini": "connected"}
+        return {"status": "OK", "gemini": "connected"}
     except Exception as e:
         return {"status": "unhealthy", "error": str(e)}
 
